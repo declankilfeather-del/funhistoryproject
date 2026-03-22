@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Google Drive</title> <!-- Tab Camouflage -->
+    <link rel="icon" type="image/x-icon" href="https://ssl.gstatic.com">
+    <style>
+        :root { --primary: #00d2ff; --secondary: #3a7bd5; --bg: #0f172a; }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Inter', sans-serif; background: var(--bg); color: white; display: flex; justify-content: center; align-items: center; }
+        
+        /* Animated Background */
+        #bg-canvas { position: absolute; top: 0; left: 0; z-index: -1; }
+
+        /* Glassmorphism Container */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        h1 { font-size: 24px; margin-bottom: 20px; font-weight: 300; letter-spacing: 1px; color: var(--primary); }
+        
+        input {
+            width: 100%; padding: 14px; margin-bottom: 20px; border-radius: 12px; border: none;
+            background: rgba(255, 255, 255, 0.1); color: white; outline: none; box-sizing: border-box;
+            transition: 0.3s; border: 1px solid transparent;
+        }
+        input:focus { border: 1px solid var(--primary); background: rgba(255, 255, 255, 0.15); }
+
+        button {
+            width: 100%; padding: 14px; border-radius: 12px; border: none; cursor: pointer;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white; font-weight: 600; font-size: 16px; transition: 0.3s;
+        }
+        button:hover { transform: scale(1.02); filter: brightness(1.1); }
+
+        .hint { margin-top: 20px; font-size: 11px; color: rgba(255, 255, 255, 0.4); }
+    </style>
+</head>
+<body>
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="glass-panel">
+        <h1>Nexus Hub</h1>
+        <input type="text" id="urlInput" placeholder="Enter target URL (e.g. site.com)">
+        <button id="launch">Deploy Stealth Tab</button>
+        <p class="hint">Panic Key: <b> \ </b> (Backslash) to trigger Classroom redirect.</p>
+    </div>
+
+    <script>
+        // Simple Particle Background Logic
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.onresize = resize; resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+            }
+            update() {
+                this.x += this.speedX; this.y += this.speedY;
+                if (this.x > canvas.width) this.x = 0; if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0; if (this.y < 0) this.y = canvas.height;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(0, 210, 255, 0.3)';
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 100; i++) particles.push(new Particle());
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // --- Core Functionality ---
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "\\") window.location.href = "https://classroom.google.com";
+        });
+
+        document.getElementById('launch').onclick = function() {
+            let site = document.getElementById('urlInput').value.replace(/^https?:\/\//, '') || "google.com";
+            const proxy = window.location.origin + "/proxy/" + site;
+            const win = window.open('about:blank', '_blank');
+            const doc = win.document;
+
+            const iframe = doc.createElement('iframe');
+            iframe.src = proxy;
+            iframe.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;border:none;z-index:9999;";
+            
+            const panicScript = doc.createElement('script');
+            panicScript.textContent = "document.addEventListener('keydown',e=>{if(e.key==='\\\\')window.location.href='https://classroom.google.com'});";
+
+            doc.body.style.margin = "0";
+            doc.body.appendChild(iframe);
+            doc.body.appendChild(panicScript);
+        };
+    </script>
+</body>
+</html>
